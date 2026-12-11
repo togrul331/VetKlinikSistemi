@@ -1,0 +1,37 @@
+@model VetKlinikSistemi.Models.Entities.Klinik
+@{
+    ViewData["Title"] = "Yeni Klinik";
+}
+
+<h3>Yeni Klinik Ekle</h3>
+<form asp-action="CreateKlinik" method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Adres" class="form-label"></label>
+        <input asp-for="Adres" class="form-control" />
+        <span asp-validation-for="Adres" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Telefon" class="form-label"></label>
+        <input asp-for="Telefon" class="form-control" />
+        <span asp-validation-for="Telefon" class="text-danger"></span>
+    </div>
+    <div class="row mb-3">
+        <div class="col">
+            <label asp-for="AcilisSaati" class="form-label">Açılış Saati</label>
+            <input asp-for="AcilisSaati" type="time" class="form-control" />
+        </div>
+        <div class="col">
+            <label asp-for="KapanisSaati" class="form-label">Kapanış Saati</label>
+            <input asp-for="KapanisSaati" type="time" class="form-control" />
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Klinikler" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,31 @@
+@model VetKlinikSistemi.Models.Entities.AsiKaydi
+@{
+    ViewData["Title"] = "Aşı Kaydı Düzenle";
+}
+
+<h3>Aşı Kaydı Düzenle</h3>
+<form asp-action="EditAsi" method="post" class="col-md-5">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="EvcilHayvanId" />
+    <div class="mb-3">
+        <label asp-for="AsiAdi" class="form-label">Aşı Adı</label>
+        <input asp-for="AsiAdi" class="form-control" />
+        <span asp-validation-for="AsiAdi" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="YapildigiTarih" class="form-label">Yapıldığı Tarih</label>
+        <input asp-for="YapildigiTarih" type="date" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="SonrakiDozTarihi" class="form-label">Sonraki Doz Tarihi</label>
+        <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Notlar" class="form-label">Notlar</label>
+        <input asp-for="Notlar" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-warning">Güncelle</button>
+    <a asp-action="Details" asp-route-id="@Model.EvcilHayvanId" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

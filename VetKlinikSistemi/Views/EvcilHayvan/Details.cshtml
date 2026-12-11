@@ -1,0 +1,77 @@
+@model VetKlinikSistemi.Models.Entities.EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+}
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        @if (!string.IsNullOrEmpty(Model.FotografYolu))
+        {
+            <img src="@Model.FotografYolu" class="img-fluid rounded shadow-sm" alt="@Model.Ad" />
+        }
+    </div>
+    <div class="col-md-8">
+        <h2>@Model.Ad</h2>
+        <p><strong>Tür / Irk:</strong> @Model.Tur / @Model.Irk</p>
+        <p><strong>Doğum Tarihi:</strong> @Model.DogumTarihi.ToShortDateString()</p>
+        <p><strong>Kilo:</strong> @Model.Kilo kg</p>
+        <a asp-action="Index" class="btn btn-secondary btn-sm">Listeye Dön</a>
+    </div>
+</div>
+
+<hr />
+<h4>Aşı Kayıtları</h4>
+
+<form asp-action="AddAsi" method="post" class="row g-2 align-items-end my-3">
+    <input type="hidden" name="EvcilHayvanId" value="@Model.Id" />
+    <div class="col-md-3">
+        <label class="form-label">Aşı Adı</label>
+        <input type="text" name="AsiAdi" class="form-control" required placeholder="Örn: Kuduz Aşısı" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Yapıldığı Tarih</label>
+        <input type="date" name="YapildigiTarih" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Sonraki Doz</label>
+        <input type="date" name="SonrakiDozTarihi" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Not</label>
+        <input type="text" name="Notlar" class="form-control" />
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-success w-100">+ Aşı Ekle</button>
+    </div>
+</form>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Aşı Adı</th>
+            <th>Yapıldığı Tarih</th>
+            <th>Sonraki Doz</th>
+            <th>Notlar</th>
+            <th>İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model.AsiKayitlari)
+        {
+            <tr>
+                <td>@a.AsiAdi</td>
+                <td>@a.YapildigiTarih.ToShortDateString()</td>
+                <td>@(a.SonrakiDozTarihi?.ToShortDateString() ?? "-")</td>
+                <td>@a.Notlar</td>
+                <td>
+                    <a asp-action="EditAsi" asp-route-id="@a.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                    <form asp-action="DeleteAsi" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@a.Id" />
+                        <input type="hidden" name="evcilHayvanId" value="@Model.Id" />
+                        <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,66 @@
+@model VetKlinikSistemi.Models.Entities.Veteriner
+@{
+    ViewData["Title"] = "Hekim Müsaitlik Saatleri";
+    var gunler = new Dictionary<DayOfWeek, string>
+    {
+        { DayOfWeek.Monday, "Pazartesi" }, { DayOfWeek.Tuesday, "Salı" },
+        { DayOfWeek.Wednesday, "Çarşamba" }, { DayOfWeek.Thursday, "Perşembe" },
+        { DayOfWeek.Friday, "Cuma" }, { DayOfWeek.Saturday, "Cumartesi" },
+        { DayOfWeek.Sunday, "Pazar" }
+    };
+}
+
+<h3>@Model.AdSoyad - Müsaitlik Saatleri</h3>
+
+<form asp-action="AddMusaitlik" method="post" class="row g-2 align-items-end my-3">
+    <input type="hidden" name="veterinerId" value="@Model.Id" />
+    <div class="col-md-3">
+        <label class="form-label">Gün</label>
+        <select name="gun" class="form-select">
+            @foreach (var g in gunler)
+            {
+                <option value="@((int)g.Key)">@g.Value</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Başlangıç</label>
+        <input type="time" name="baslangicSaati" class="form-control" value="09:00" required />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Bitiş</label>
+        <input type="time" name="bitisSaati" class="form-control" value="17:00" required />
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">+ Saat Ekle</button>
+    </div>
+</form>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Gün</th>
+            <th>Başlangıç</th>
+            <th>Bitiş</th>
+            <th>İşlem</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var m in Model.Musaitlikler.OrderBy(x => x.Gun).ThenBy(x => x.BaslangicSaati))
+        {
+            <tr>
+                <td>@gunler[m.Gun]</td>
+                <td>@m.BaslangicSaati.ToString(@"hh\:mm")</td>
+                <td>@m.BitisSaati.ToString(@"hh\:mm")</td>
+                <td>
+                    <form asp-action="DeleteMusaitlik" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@m.Id" />
+                        <input type="hidden" name="veterinerId" value="@Model.Id" />
+                        <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<a asp-action="Veterinerler" class="btn btn-secondary btn-sm">Veterinerlere Dön</a>

@@ -1,0 +1,35 @@
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<h2 class="mb-4">Admin Yönetim Paneli</h2>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card border-primary h-100">
+            <div class="card-body">
+                <h5 class="card-title">Klinikler</h5>
+                <p class="display-6 fw-bold text-primary">@ViewBag.KlinikSayisi</p>
+                <a asp-action="Klinikler" class="btn btn-primary btn-sm">Klinikleri Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-success h-100">
+            <div class="card-body">
+                <h5 class="card-title">Hizmetler</h5>
+                <p class="display-6 fw-bold text-success">@ViewBag.HizmetSayisi</p>
+                <a asp-action="Hizmetler" class="btn btn-success btn-sm">Hizmetleri Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-info h-100">
+            <div class="card-body">
+                <h5 class="card-title">Veteriner Hekimler</h5>
+                <p class="display-6 fw-bold text-info">@ViewBag.VeterinerSayisi</p>
+                <a asp-action="Veterinerler" class="btn btn-info btn-sm text-white">Veterinerleri Yönet</a>
+            </div>
+        </div>
+    </div>
+</div>

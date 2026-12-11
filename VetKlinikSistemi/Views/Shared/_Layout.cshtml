@@ -20,6 +20,19 @@
                         <li class="nav-item">
                             <a class="nav-link text-white" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
+                        @if (User.IsInRole("Admin"))
+    {
+        <li class="nav-item">
+            <a class="nav-link text-warning fw-semibold" asp-controller="Admin" asp-action="Index">Admin Paneli</a>
+            @if (User.Identity?.IsAuthenticated == true)
+{
+    <li class="nav-item">
+        <a class="nav-link text-white" asp-controller="EvcilHayvan" asp-action="Index">Evcil Hayvanlarım</a>
+    </li>
+}
+        </li>
+    }
+                       
                     </ul>
                     <ul class="navbar-nav">
                         @if (User.Identity?.IsAuthenticated == true)

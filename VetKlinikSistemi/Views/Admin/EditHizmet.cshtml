@@ -1,0 +1,38 @@
+@model VetKlinikSistemi.Models.Entities.Hizmet
+@{
+    ViewData["Title"] = "Hizmet Düzenle";
+}
+
+<h3>Hizmet Düzenle</h3>
+<form asp-action="EditHizmet" method="post" class="col-md-6">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label class="form-label">Klinik</label>
+        <select asp-for="KlinikId" asp-items="ViewBag.Klinikler" class="form-select"></select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Ad" class="form-label">Hizmet Adı</label>
+        <input asp-for="Ad" class="form-control" placeholder="Örn: Genel Muayene, Aşı, Diş Temizliği" />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Aciklama" class="form-label">Açıklama</label>
+        <textarea asp-for="Aciklama" class="form-control" rows="2"></textarea>
+    </div>
+    <div class="row mb-3">
+        <div class="col">
+            <label asp-for="SureDakika" class="form-label">Süre (Dakika)</label>
+            <input asp-for="SureDakika" class="form-control" />
+            <span asp-validation-for="SureDakika" class="text-danger"></span>
+        </div>
+        <div class="col">
+            <label asp-for="Ucret" class="form-label">Ücret (₺)</label>
+            <input asp-for="Ucret" class="form-control" />
+            <span asp-validation-for="Ucret" class="text-danger"></span>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-success">Kaydet</button>
+    <a asp-action="Hizmetler" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
