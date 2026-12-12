@@ -1,0 +1,88 @@
+@using VetKlinikSistemi.Models.Entities
+@{
+    ViewData["Title"] = "Randevu Al";
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new();
+    var veterinerler = ViewBag.Veterinerler as List<Veteriner> ?? new();
+}
+
+<h3>Yeni Randevu Al</h3>
+
+<form asp-action="Create" method="post" class="col-md-7">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <div class="mb-3">
+        <label class="form-label">Evcil Hayvan</label>
+        <select name="evcilHayvanId" asp-items="ViewBag.Hayvanlar" class="form-select" required></select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Hizmet</label>
+        <select id="hizmetSelect" name="hizmetId" class="form-select" required>
+            <option value="">-- Hizmet Seçiniz --</option>
+            @foreach (var h in hizmetler)
+            {
+                <option value="@h.Id">@h.Ad (@h.SureDakika dk - @h.Ucret ₺)</option>
+            }
+        </select>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col">
+            <label class="form-label">Tarih</label>
+            <input type="date" id="tarihInput" name="tarih" class="form-control"
+                   value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required />
+        </div>
+        <div class="col">
+            <label class="form-label">Saat</label>
+            <input type="time" id="saatInput" name="saat" class="form-control" value="10:00" required />
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Veteriner Hekim</label>
+        <select id="vetSelect" name="veterinerId" class="form-select" required>
+            @foreach (var v in veterinerler)
+            {
+                <option value="@v.Id">@v.AdSoyad (@v.UzmanlikAlani)</option>
+            }
+        </select>
+    </div>
+
+    <div id="uygunSaatlerAlani" class="mb-3"></div>
+
+    <button type="submit" class="btn btn-primary">Randevu Oluştur</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    <script>
+        async function yukleUygunSaatler() {
+            const hizmetId = document.getElementById('hizmetSelect').value;
+            const tarih = document.getElementById('tarihInput').value;
+            const alan = document.getElementById('uygunSaatlerAlani');
+            if (!hizmetId || !tarih) { alan.innerHTML = ''; return; }
+
+            const res = await fetch(`/Randevu/UygunSaatler?hizmetId=${hizmetId}&tarih=${tarih}`);
+            const data = await res.json();
+            if (data.length === 0) {
+                alan.innerHTML = '<div class="alert alert-warning">Bu tarih ve hizmet için uygun saat bulunamadı.</div>';
+                return;
+            }
+            let html = '<label class="form-label d-block">Uygun Saatler (Seçmek için tıklayın):</label><div class="d-flex flex-wrap gap-2">';
+            data.forEach(s => {
+                html += `<button type="button" class="btn btn-outline-success btn-sm"
+                            onclick="secSaat(${s.veterinerId}, '${s.saat}')">${s.saat} - ${s.veterinerAd}</button>`;
+            });
+            html += '</div>';
+            alan.innerHTML = html;
+        }
+
+        function secSaat(vetId, saat) {
+            document.getElementById('vetSelect').value = vetId;
+            document.getElementById('saatInput').value = saat;
+        }
+
+        document.getElementById('hizmetSelect').addEventListener('change', yukleUygunSaatler);
+        document.getElementById('tarihInput').addEventListener('change', yukleUygunSaatler);
+    </script>
+}

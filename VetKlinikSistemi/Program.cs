@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<VetKlinikSistemi.Services.KlinikService>();
 builder.Services.AddScoped<VetKlinikSistemi.Services.EvcilHayvanService>();
+builder.Services.AddScoped<VetKlinikSistemi.Services.RandevuService>();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));

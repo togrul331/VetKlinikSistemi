@@ -1,0 +1,32 @@
+@model VetKlinikSistemi.Models.Entities.Randevu
+@using VetKlinikSistemi.Models.Entities
+@{
+    ViewData["Title"] = "Randevu Detayı";
+}
+
+<h3>Randevu Detayı</h3>
+<div class="card col-md-7 shadow-sm mt-3">
+    <div class="card-body">
+        <p><strong>Evcil Hayvan:</strong> @Model.EvcilHayvan?.Ad (@Model.EvcilHayvan?.Tur)</p>
+        <p><strong>Hizmet:</strong> @Model.Hizmet?.Ad (@Model.SureDakika dk)</p>
+        <p><strong>Veteriner:</strong> @Model.Veteriner?.AdSoyad</p>
+        <p><strong>Tarih / Saat:</strong> @Model.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")</p>
+        <p><strong>Ücret:</strong> @Model.Ucret.ToString("N2") ₺</p>
+        <p><strong>Durum:</strong> @Model.Durum</p>
+        <p><strong>Muayene Notu:</strong> @(Model.MuayeneNotu ?? "Henüz girilmedi")</p>
+
+        @if ((User.IsInRole("Admin") || User.IsInRole("Veteriner")) && Model.Durum != RandevuDurumu.Tamamlandi)
+        {
+            <hr />
+            <form asp-action="Tamamla" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <div class="mb-2">
+                    <label class="form-label">Muayene Notu Gir & Tamamla</label>
+                    <textarea name="muayeneNotu" class="form-control" rows="3" required>@Model.MuayeneNotu</textarea>
+                </div>
+                <button type="submit" class="btn btn-info text-white">Randevuyu Tamamla</button>
+            </form>
+        }
+    </div>
+</div>
+<a asp-action="Index" class="btn btn-secondary btn-sm mt-3">Listeye Dön</a>
