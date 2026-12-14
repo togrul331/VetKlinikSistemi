@@ -2,57 +2,65 @@
 @{
     ViewData["Title"] = "Randevu Al";
     var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new();
-    var veterinerler = ViewBag.Veterinerler as List<Veteriner> ?? new();
 }
 
-<h3>Yeni Randevu Al</h3>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <h3 class="fw-bold mb-4"><i class="bi bi-calendar-plus me-2 text-success"></i>Yeni Randevu Al</h3>
 
-<form asp-action="Create" method="post" class="col-md-7">
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <form id="randevuForm" asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
 
-    <div class="mb-3">
-        <label class="form-label">Evcil Hayvan</label>
-        <select name="evcilHayvanId" asp-items="ViewBag.Hayvanlar" class="form-select" required></select>
-    </div>
+                    <input type="hidden" id="vetIdInput" name="veterinerId" />
+                    <input type="hidden" id="saatInput" name="saat" />
 
-    <div class="mb-3">
-        <label class="form-label">Hizmet</label>
-        <select id="hizmetSelect" name="hizmetId" class="form-select" required>
-            <option value="">-- Hizmet Seçiniz --</option>
-            @foreach (var h in hizmetler)
-            {
-                <option value="@h.Id">@h.Ad (@h.SureDakika dk - @h.Ucret ₺)</option>
-            }
-        </select>
-    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Evcil Hayvan</label>
+                        <select name="evcilHayvanId" asp-items="ViewBag.Hayvanlar" class="form-select form-select-lg" required></select>
+                    </div>
 
-    <div class="row mb-3">
-        <div class="col">
-            <label class="form-label">Tarih</label>
-            <input type="date" id="tarihInput" name="tarih" class="form-control"
-                   value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required />
+                    <div class="row mb-4">
+                        <div class="col-md-7 mb-3 mb-md-0">
+                            <label class="form-label fw-semibold">Hizmet</label>
+                            <select id="hizmetSelect" name="hizmetId" class="form-select form-select-lg" required>
+                                <option value="">-- Hizmet Seçiniz --</option>
+                                @foreach (var h in hizmetler)
+                                {
+                                    <option value="@h.Id" selected="@(ViewBag.SeciliHizmetId != null && (int)ViewBag.SeciliHizmetId == h.Id)">@h.Ad (@h.SureDakika dk - @h.Ucret ₺)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">Tarih</label>
+                            <input type="date" id="tarihInput" name="tarih" class="form-control form-control-lg"
+                                   value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required />
+                        </div>
+                    </div>
+
+                    <div id="uygunSaatlerAlani" class="mb-4">
+                        <div class="alert alert-light border text-muted rounded-3 mb-0">
+                            <i class="bi bi-info-circle me-2"></i>Uygun hekim ve saatleri görmek için lütfen bir hizmet seçin.
+                        </div>
+                    </div>
+
+                    <div id="secimOzeti" class="alert alert-success d-none rounded-3 mb-4">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        <span id="secimMetni"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success btn-lg rounded-pill px-4">
+                            <i class="bi bi-check2-circle me-1"></i>Randevu Oluştur
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-lg rounded-pill px-4">İptal</a>
+                    </div>
+                </form>
+            </div>
         </div>
-        <div class="col">
-            <label class="form-label">Saat</label>
-            <input type="time" id="saatInput" name="saat" class="form-control" value="10:00" required />
-        </div>
     </div>
-
-    <div class="mb-3">
-        <label class="form-label">Veteriner Hekim</label>
-        <select id="vetSelect" name="veterinerId" class="form-select" required>
-            @foreach (var v in veterinerler)
-            {
-                <option value="@v.Id">@v.AdSoyad (@v.UzmanlikAlani)</option>
-            }
-        </select>
-    </div>
-
-    <div id="uygunSaatlerAlani" class="mb-3"></div>
-
-    <button type="submit" class="btn btn-primary">Randevu Oluştur</button>
-    <a asp-action="Index" class="btn btn-secondary">İptal</a>
-</form>
+</div>
 
 @section Scripts {
     <script>
@@ -60,29 +68,85 @@
             const hizmetId = document.getElementById('hizmetSelect').value;
             const tarih = document.getElementById('tarihInput').value;
             const alan = document.getElementById('uygunSaatlerAlani');
-            if (!hizmetId || !tarih) { alan.innerHTML = ''; return; }
+            const ozet = document.getElementById('secimOzeti');
+
+            document.getElementById('vetIdInput').value = '';
+            document.getElementById('saatInput').value = '';
+            ozet.classList.add('d-none');
+
+            if (!hizmetId || !tarih) {
+                alan.innerHTML = '<div class="alert alert-light border text-muted rounded-3 mb-0"><i class="bi bi-info-circle me-2"></i>Uygun hekim ve saatleri görmek için lütfen bir hizmet seçin.</div>';
+                return;
+            }
+
+            alan.innerHTML = '<div class="text-muted small"><span class="spinner-border spinner-border-sm me-2"></span>Müsait saatler yükleniyor...</div>';
 
             const res = await fetch(`/Randevu/UygunSaatler?hizmetId=${hizmetId}&tarih=${tarih}`);
             const data = await res.json();
+
             if (data.length === 0) {
-                alan.innerHTML = '<div class="alert alert-warning">Bu tarih ve hizmet için uygun saat bulunamadı.</div>';
+                alan.innerHTML = '<div class="alert alert-warning rounded-3 mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Seçilen tarih ve hizmet için uygun hekim veya boş saat bulunamadı.</div>';
                 return;
             }
-            let html = '<label class="form-label d-block">Uygun Saatler (Seçmek için tıklayın):</label><div class="d-flex flex-wrap gap-2">';
+
+            const gruplar = {};
             data.forEach(s => {
-                html += `<button type="button" class="btn btn-outline-success btn-sm"
-                            onclick="secSaat(${s.veterinerId}, '${s.saat}')">${s.saat} - ${s.veterinerAd}</button>`;
+                if (!gruplar[s.veterinerId]) {
+                    gruplar[s.veterinerId] = { ad: s.veterinerAd, uzmanlik: s.uzmanlik, saatler: [] };
+                }
+                gruplar[s.veterinerId].saatler.push(s.saat);
             });
-            html += '</div>';
+
+            let html = '<label class="form-label fw-semibold mb-2">Uygun Hekimler ve Müsaitlik Saatleri</label>';
+            for (const [vetId, info] of Object.entries(gruplar)) {
+                html += `
+                    <div class="card border bg-light bg-opacity-50 rounded-3 mb-3">
+                        <div class="card-body p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold"><i class="bi bi-person-badge me-1 text-primary"></i>${info.ad}</span>
+                                <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3">${info.uzmanlik}</span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                ${info.saatler.map(saat => `
+                                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 saat-btn"
+                                            onclick="secSaat(this, ${vetId}, '${info.ad}', '${saat}')">
+                                        <i class="bi bi-clock me-1"></i>${saat}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>`;
+            }
             alan.innerHTML = html;
         }
 
-        function secSaat(vetId, saat) {
-            document.getElementById('vetSelect').value = vetId;
+        function secSaat(btn, vetId, vetAd, saat) {
+            document.querySelectorAll('.saat-btn').forEach(b => {
+                b.classList.remove('btn-success', 'text-white');
+                b.classList.add('btn-outline-success');
+            });
+            btn.classList.remove('btn-outline-success');
+            btn.classList.add('btn-success', 'text-white');
+
+            document.getElementById('vetIdInput').value = vetId;
             document.getElementById('saatInput').value = saat;
+
+            document.getElementById('secimMetni').textContent = `Seçilen Randevu: ${vetAd} — Saat ${saat}`;
+            document.getElementById('secimOzeti').classList.remove('d-none');
         }
+
+        document.getElementById('randevuForm').addEventListener('submit', function (e) {
+            if (!document.getElementById('vetIdInput').value || !document.getElementById('saatInput').value) {
+                e.preventDefault();
+                alert('Lütfen listeden bir hekim ve uygun saat seçiniz.');
+            }
+        });
 
         document.getElementById('hizmetSelect').addEventListener('change', yukleUygunSaatler);
         document.getElementById('tarihInput').addEventListener('change', yukleUygunSaatler);
+
+        if (document.getElementById('hizmetSelect').value) {
+            yukleUygunSaatler();
+        }
     </script>
 }

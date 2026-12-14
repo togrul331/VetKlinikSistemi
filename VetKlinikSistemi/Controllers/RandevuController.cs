@@ -48,11 +48,12 @@ public class RandevuController : Controller
         return View(r);
     }
 
-    public async Task<IActionResult> Create()
+    public async Task<IActionResult> Create(int? hizmetId = null)
     {
         ViewBag.Hayvanlar = new SelectList(await _hayvanService.GetKullaniciHayvanlariAsync(CurrentUserId), "Id", "Ad");
         ViewBag.Hizmetler = await _klinikService.GetHizmetlerAsync();
         ViewBag.Veterinerler = await _klinikService.GetVeterinerlerAsync();
+        ViewBag.SeciliHizmetId = hizmetId;
         return View();
     }
 
@@ -88,6 +89,7 @@ public class RandevuController : Controller
         ViewBag.Hayvanlar = new SelectList(await _hayvanService.GetKullaniciHayvanlariAsync(CurrentUserId), "Id", "Ad", evcilHayvanId);
         ViewBag.Hizmetler = await _klinikService.GetHizmetlerAsync();
         ViewBag.Veterinerler = await _klinikService.GetVeterinerlerAsync();
+        ViewBag.SeciliHizmetId = hizmetId;
         return View();
     }
 

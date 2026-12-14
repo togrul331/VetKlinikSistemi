@@ -4,65 +4,76 @@
     ViewData["Title"] = "Randevular";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Randevular</h2>
-    <a asp-action="Create" class="btn btn-primary">+ Yeni Randevu Al</a>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0"><i class="bi bi-calendar2-check me-2 text-success"></i>Randevular</h2>
+    <a asp-action="Create" class="btn btn-success rounded-pill px-4">
+        <i class="bi bi-plus-lg me-1"></i>Yeni Randevu Al
+    </a>
 </div>
 
 @if (TempData["Basari"] is not null)
 {
-    <div class="alert alert-success">@TempData["Basari"]</div>
+    <div class="alert alert-success shadow-sm border-0 rounded-3">
+        <i class="bi bi-check-circle me-2"></i>@TempData["Basari"]
+    </div>
 }
 
-<table class="table table-bordered table-striped align-middle">
-    <thead>
-        <tr>
-            <th>Tarih / Saat</th>
-            <th>Evcil Hayvan</th>
-            <th>Hizmet</th>
-            <th>Veteriner</th>
-            <th>Ücret</th>
-            <th>Durum</th>
-            <th>İşlemler</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var r in Model)
-        {
-            var badge = r.Durum switch
-            {
-                RandevuDurumu.Bekliyor => "bg-warning text-dark",
-                RandevuDurumu.Onaylandi => "bg-success",
-                RandevuDurumu.Reddedildi => "bg-danger",
-                RandevuDurumu.Tamamlandi => "bg-info text-dark",
-                _ => "bg-secondary"
-            };
-            <tr>
-                <td>@r.RandevuTarihi.ToString("dd.MM.yyyy HH:mm") (@r.SureDakika dk)</td>
-                <td>@r.EvcilHayvan?.Ad</td>
-                <td>@r.Hizmet?.Ad</td>
-                <td>@r.Veteriner?.AdSoyad</td>
-                <td>@r.Ucret.ToString("N2") ₺</td>
-                <td><span class="badge @badge">@r.Durum</span></td>
-                <td>
-                    <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Detay</a>
-                    @if ((User.IsInRole("Admin") || User.IsInRole("Veteriner")) && r.Durum == RandevuDurumu.Bekliyor)
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Tarih / Saat</th>
+                    <th>Evcil Hayvan</th>
+                    <th>Hizmet</th>
+                    <th>Veteriner</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                    <th class="text-end pe-4">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    var badge = r.Durum switch
                     {
-                        <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
-                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
-                        </form>
-                        <form asp-action="Reddet" asp-route-id="@r.Id" method="post" class="d-inline">
-                            <button type="submit" class="btn btn-sm btn-danger">Reddet</button>
-                        </form>
-                    }
-                    else if (r.Durum == RandevuDurumu.Bekliyor)
-                    {
-                        <form asp-action="IptalEt" asp-route-id="@r.Id" method="post" class="d-inline">
-                            <button type="submit" class="btn btn-sm btn-outline-secondary">İptal</button>
-                        </form>
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                        RandevuDurumu.Bekliyor => "bg-warning bg-opacity-25 text-dark",
+                        RandevuDurumu.Onaylandi => "bg-success bg-opacity-25 text-success",
+                        RandevuDurumu.Reddedildi => "bg-danger bg-opacity-25 text-danger",
+                        RandevuDurumu.Tamamlandi => "bg-info bg-opacity-25 text-dark",
+                        _ => "bg-secondary bg-opacity-25 text-secondary"
+                    };
+                    <tr>
+                        <td class="ps-4 fw-semibold">
+                            <i class="bi bi-clock me-1 text-muted"></i>@r.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")
+                            <span class="text-muted small fw-normal">(@r.SureDakika dk)</span>
+                        </td>
+                        <td class="text-capitalize">@r.EvcilHayvan?.Ad</td>
+                        <td>@r.Hizmet?.Ad</td>
+                        <td>@r.Veteriner?.AdSoyad</td>
+                        <td class="fw-bold text-success">@r.Ucret.ToString("N2") ₺</td>
+                        <td><span class="badge rounded-pill px-3 py-2 @badge">@r.Durum</span></td>
+                        <td class="text-end pe-4">
+                            <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">Detay</a>
+                            @if ((User.IsInRole("Admin") || User.IsInRole("Veteriner")) && r.Durum == RandevuDurumu.Bekliyor)
+                            {
+                                <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">Onayla</button>
+                                </form>
+                                <form asp-action="Reddet" asp-route-id="@r.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3">Reddet</button>
+                                </form>
+                            }
+                            else if (r.Durum == RandevuDurumu.Bekliyor)
+                            {
+                                <form asp-action="IptalEt" asp-route-id="@r.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-3">İptal</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

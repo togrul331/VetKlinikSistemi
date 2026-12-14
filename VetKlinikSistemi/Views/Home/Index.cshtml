@@ -1,8 +1,124 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using VetKlinikSistemi.Models.Entities
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new();
+    var veterinerler = ViewBag.Veterinerler as List<Veteriner> ?? new();
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="hero-vet p-5 mb-5 shadow-sm">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <span class="badge bg-light text-dark mb-2 px-3 py-2 rounded-pill">
+                <i class="bi bi-stars me-1 text-success"></i>Modern Veteriner Kliniği Yönetimi
+            </span>
+            <h1 class="display-5 fw-bold mb-3">Evcil Dostlarınız İçin Güvenilir Randevu ve Sağlık Takibi</h1>
+            <p class="lead opacity-75 mb-4">
+                Muayene, aşı takvimi, uzman veteriner hekim kadromuz ve çakışma kontrollü online randevu sistemi tek platformda.
+            </p>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Randevu" asp-action="Create" class="btn btn-light btn-lg fw-semibold rounded-pill px-4 me-2">
+                    <i class="bi bi-calendar-plus me-1"></i>Hemen Randevu Al
+                </a>
+                <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-light btn-lg rounded-pill px-4">
+                    <i class="bi bi-heart me-1"></i>Evcil Hayvanlarım
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg fw-semibold rounded-pill px-4 me-2">
+                    <i class="bi bi-person-plus me-1"></i>Üye Ol
+                </a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg rounded-pill px-4">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>Giriş Yap
+                </a>
+            }
+        </div>
+        <div class="col-lg-4 text-center d-none d-lg-block">
+            <i class="bi bi-hospital" style="font-size: 7.5rem; opacity: 0.85;"></i>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card card-hover shadow-sm h-100 p-3">
+            <div class="card-body">
+                <div class="icon-box bg-success bg-opacity-10 text-success mb-3">
+                    <i class="bi bi-calendar2-check"></i>
+                </div>
+                <h5 class="fw-bold">Çakışmasız Randevu</h5>
+                <p class="text-muted small mb-0">Hekim müsaitliği ve hizmet süresi otomatik hesaplanarak uygun saatler sunulur.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-hover shadow-sm h-100 p-3">
+            <div class="card-body">
+                <div class="icon-box bg-primary bg-opacity-10 text-primary mb-3">
+                    <i class="bi bi-shield-plus"></i>
+                </div>
+                <h5 class="fw-bold">Dijital Aşı Takvimi</h5>
+                <p class="text-muted small mb-0">Evcil hayvanlarınızın geçmiş ve yaklaşan tüm aşı dozlarını kolayca takip edin.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-hover shadow-sm h-100 p-3">
+            <div class="card-body">
+                <div class="icon-box bg-info bg-opacity-10 text-info mb-3">
+                    <i class="bi bi-robot"></i>
+                </div>
+                <h5 class="fw-bold">Yapay Zekâ (MCP) Desteği</h5>
+                <p class="text-muted small mb-0">Yapay zekâ asistanınızla aşı takvimini sorgulayın ve anında randevu oluşturun.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0"><i class="bi bi-clipboard2-pulse me-2 text-success"></i>Sunduğumuz Hizmetler</h3>
+</div>
+<div class="row g-4 mb-5">
+    @foreach (var h in hizmetler)
+    {
+        <div class="col-md-4">
+            <div class="card card-hover shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title fw-bold mb-0">@h.Ad</h5>
+                        <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-2">@h.SureDakika dk</span>
+                    </div>
+                    <p class="card-text text-muted small mt-2">@(h.Aciklama ?? "Uzman hekimlerimiz tarafından sunulan profesyonel veteriner hizmeti.")</p>
+                </div>
+                <div class="card-footer bg-transparent border-top-0 px-4 pb-4 d-flex justify-content-between align-items-center">
+                    <span class="fs-5 fw-bold text-success">@h.Ucret.ToString("N2") ₺</span>
+                    <a asp-controller="Randevu" asp-action="Create" asp-route-hizmetId="@h.Id" class="btn btn-sm btn-outline-success rounded-pill px-3">Randevu Al</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0"><i class="bi bi-person-badge me-2 text-primary"></i>Veteriner Hekimlerimiz</h3>
+</div>
+<div class="row g-4 mb-4">
+    @foreach (var v in veterinerler)
+    {
+        <div class="col-md-4">
+            <div class="card card-hover shadow-sm h-100">
+                <div class="card-body p-4 d-flex align-items-center gap-3">
+                    <div class="icon-box bg-primary bg-opacity-10 text-primary flex-shrink-0">
+                        <i class="bi bi-person-hearts"></i>
+                    </div>
+                    <div>
+                        <h5 class="card-title fw-bold mb-1">@v.AdSoyad</h5>
+                        <p class="text-primary small fw-semibold mb-1">@v.UzmanlikAlani</p>
+                        <p class="text-muted small mb-0"><i class="bi bi-geo-alt me-1"></i>@v.Klinik?.Ad</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 </div>

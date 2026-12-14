@@ -23,7 +23,10 @@ public class RandevuService
 
     public async Task<List<UygunSlotDto>> GetUygunSaatlerAsync(int hizmetId, DateTime tarih)
     {
-        var hizmet = await _context.Hizmetler.FindAsync(hizmetId);
+        var hizmet = await _context.Hizmetler
+            .Include(h => h.Klinik)
+            .FirstOrDefaultAsync(h => h.Id == hizmetId);
+
         if (hizmet is null) return new List<UygunSlotDto>();
 
         var gun = tarih.DayOfWeek;
@@ -63,7 +66,11 @@ public class RandevuService
                         return slotBas < rBit && slotBit > rBas;
                     });
 
-                    if (!cakisiyor && slotBas > DateTime.Now)
+                    bool klinikAcikMi = hizmet.Klinik is null ||
+                        (slot >= hizmet.Klinik.AcilisSaati &&
+                         slot + TimeSpan.FromMinutes(hizmet.SureDakika) <= hizmet.Klinik.KapanisSaati);
+
+                    if (!cakisiyor && klinikAcikMi && slotBas > DateTime.Now)
                     {
                         sonuc.Add(new UygunSlotDto
                         {
@@ -89,9 +96,17 @@ public class RandevuService
         if (hayvan is null)
             return (false, "Seçilen evcil hayvan size ait değil veya bulunamadı.", null);
 
-        var hizmet = await _context.Hizmetler.FindAsync(hizmetId);
+        var hizmet = await _context.Hizmetler
+            .Include(h => h.Klinik)
+            .FirstOrDefaultAsync(h => h.Id == hizmetId);
+
         if (hizmet is null)
             return (false, "Hizmet bulunamadı.", null);
+
+        var talepSaati = randevuTarihi.TimeOfDay;
+        var talepBitis = talepSaati.Add(TimeSpan.FromMinutes(hizmet.SureDakika));
+        if (hizmet.Klinik is not null && (talepSaati < hizmet.Klinik.AcilisSaati || talepBitis > hizmet.Klinik.KapanisSaati))
+            return (false, $"Seçilen saat kliniğin çalışma saatleri ({hizmet.Klinik.AcilisSaati:hh\\:mm} - {hizmet.Klinik.KapanisSaati:hh\\:mm}) dışındadır.", null);
 
         var vet = await _context.Veterinerler
             .Include(v => v.VeterinerHizmetler)
@@ -185,7 +200,7 @@ public class RandevuService
         if (isVet && r.Veteriner?.AppUserId == userId) return r;
         if (r.EvcilHayvan?.SahipId == userId) return r;
 
-        return null; // IDOR koruması
+        return null;
     }
 
     public async Task<bool> DurumGuncelleAsync(int id, RandevuDurumu durum, string? muayeneNotu, string userId, bool isAdmin)

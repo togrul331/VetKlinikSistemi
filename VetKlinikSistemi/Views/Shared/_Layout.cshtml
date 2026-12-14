@@ -5,43 +5,55 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - VetKlinik Sistemi</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <header>
-        <nav class="navbar navbar-expand-sm navbar-dark bg-primary border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-vet shadow-sm mb-4 py-2">
             <div class="container">
-                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">VetKlinik</a>
+                <a class="navbar-brand fw-bold d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-heart-pulse-fill fs-4"></i>
+                    <span>VetKlinik</span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1 gap-1">
                         <li class="nav-item">
-                            <a class="nav-link text-white" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            <a class="nav-link text-white" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door me-1"></i>Ana Sayfa
+                            </a>
                         </li>
                         @if (User.IsInRole("Admin"))
-    {
-        <li class="nav-item">
-            <a class="nav-link text-warning fw-semibold" asp-controller="Admin" asp-action="Index">Admin Paneli</a>
-            @if (User.Identity?.IsAuthenticated == true)
-{
-    <li class="nav-item">
-        <a class="nav-link text-white" asp-controller="EvcilHayvan" asp-action="Index">Evcil Hayvanlarım</a>
-    </li>
-}<li class="nav-item">
-        <a class="nav-link text-white" asp-controller="Randevu" asp-action="Index">Randevular</a>
-    </li>
-        </li>
-    }
-                       
-                    </ul>
-                    <ul class="navbar-nav">
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-warning fw-semibold" asp-controller="Admin" asp-action="Index">
+                                    <i class="bi bi-shield-lock me-1"></i>Admin Paneli
+                                </a>
+                            </li>
+                        }
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item d-flex align-items-center me-2">
-                                <span class="navbar-text text-white">
-                                    Merhaba, @User.Identity.Name
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-controller="EvcilHayvan" asp-action="Index">
+                                    <i class="bi bi-postcard-heart me-1"></i>Evcil Hayvanlarım
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-controller="Randevu" asp-action="Index">
+                                    <i class="bi bi-calendar2-check me-1"></i>Randevular
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav align-items-center gap-2">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <span class="navbar-text text-white small">
+                                    <i class="bi bi-person-circle me-1"></i>@User.Identity.Name
                                     @if (User.IsInRole("Admin")) { <span class="badge bg-warning text-dark ms-1">Admin</span> }
                                     else if (User.IsInRole("Veteriner")) { <span class="badge bg-info text-dark ms-1">Veteriner</span> }
                                     else { <span class="badge bg-light text-dark ms-1">Üye</span> }
@@ -49,17 +61,17 @@
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-outline-light btn-sm">Çıkış Yap</button>
+                                    <button type="submit" class="btn btn-outline-light btn-sm rounded-pill px-3">Çıkış Yap</button>
                                 </form>
                             </li>
                         }
                         else
                         {
-                            <li class="nav-item me-2">
-                                <a class="btn btn-outline-light btn-sm" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                            <li class="nav-item">
+                                <a class="btn btn-outline-light btn-sm rounded-pill px-3" asp-controller="Account" asp-action="Login">Giriş Yap</a>
                             </li>
                             <li class="nav-item">
-                                <a class="btn btn-light btn-sm text-primary fw-semibold" asp-controller="Account" asp-action="Register">Üye Ol</a>
+                                <a class="btn btn-light btn-sm text-teal fw-semibold rounded-pill px-3" asp-controller="Account" asp-action="Register">Üye Ol</a>
                             </li>
                         }
                     </ul>
@@ -68,15 +80,16 @@
         </nav>
     </header>
 
-    <div class="container">
-        <main role="main" class="pb-3">
+    <div class="container flex-grow-1">
+        <main role="main" class="pb-4">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted mt-5 py-3">
-        <div class="container text-center">
-            &copy; 2026 - VetKlinik Randevu ve Hasta Takip Sistemi
+    <footer class="bg-white border-top text-muted py-3 mt-auto">
+        <div class="container d-flex justify-content-between align-items-center small">
+            <span>&copy; 2026 VetKlinik Randevu ve Hasta Takip Sistemi</span>
+            <span>ASP.NET Core MVC · REST API · MCP Server</span>
         </div>
     </footer>
 
