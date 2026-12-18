@@ -36,25 +36,25 @@ erDiagram
 ## Ekran Görüntüleri
 
 ### Ana Sayfa
-[screenshots/anasayfa-1.png]
+<img src="screenshots/anasayfa-1.png" width="100%" />
 
-[screenshots/anasayfa-2.png]
+<img src="screenshots/anasayfa-2.png" width="100%" />
 
 ### Admin Yönetim Paneli
-[screenshots/admin-1.png]
+<img src="screenshots/admin-1.png" width="100%" />
 
-[screenshots/admin-2.png]
+<img src="screenshots/admin-2.png" width="100%" />
 
-[screenshots/admin-3.png]
+<img src="screenshots/admin-3.png" width="100%" />
 
-[screenshots/admin-4.png]
+<img src="screenshots/admin-4.png" width="100%" />
 
 ### Randevu Sistemi
-[screenshots/randevu-1.png]
+<img src="screenshots/randevu-1.png" width="100%" />
 
-[screenshots/randevu-2.png]
+<img src="screenshots/randevu-2.png" width="100%" />
 
-[screenshots/randevu-3.png]
+<img src="screenshots/randevu-3.png" width="100%" />
 
 ## REST API Uçları ve Örnek İstek/Cevap
 
@@ -84,7 +84,7 @@ Tüm API uçları entity yerine **DTO** döndürür ve uygun HTTP durum kodları
 ]
 ```
 
-[screenshots/rest-api.png]
+<img src="screenshots/rest-api.png" width="100%" />
 
 ## MCP (Model Context Protocol) Araçları ve Test
 
@@ -95,4 +95,4 @@ Uygulama `/mcp` adresinde Bearer Token (`user-secrets`) ile korunan bir MCP sunu
 3. **`randevu_olustur(hayvanAdi, veterinerId, hizmetId, tarihSaat)`**: Çakışma ve müsaitlik kontrolü yaparak `Bekliyor` durumunda randevu oluşturur.
 
 ### MCP İstemcisi (VS Code) Çağrı Ekran Görüntüsü
-[screenshots/mcp-test.png]
+<img src="screenshots/mcp-test.png" width="100%" />
