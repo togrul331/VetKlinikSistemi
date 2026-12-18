@@ -36,13 +36,25 @@ erDiagram
 ## Ekran Görüntüleri
 
 ### Ana Sayfa
-[screenshots/anasayfa.png]
+[screenshots/anasayfa-1.png]
+
+[screenshots/anasayfa-2.png]
 
 ### Admin Yönetim Paneli
-[screenshots/admin-paneli.png]
+[screenshots/admin-1.png]
+
+[screenshots/admin-2.png]
+
+[screenshots/admin-3.png]
+
+[screenshots/admin-4.png]
 
 ### Randevu Sistemi
-[screenshots/randevu.png]
+[screenshots/randevu-1.png]
+
+[screenshots/randevu-2.png]
+
+[screenshots/randevu-3.png]
 
 ## REST API Uçları ve Örnek İstek/Cevap
 
